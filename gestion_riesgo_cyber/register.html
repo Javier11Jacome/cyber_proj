@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <title>Registro | SGR Cibernético</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+    <link href="css/sb-admin-2.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-gradient-primary">
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-xl-6 col-lg-7 col-md-9">
+
+            <div class="card shadow-lg my-5">
+                <div class="card-body p-5">
+
+                    <h4 class="text-center text-gray-900 mb-4">
+                        Registro de Usuario
+                    </h4>
+
+                    <form onsubmit="register(event)">
+
+                        <input class="form-control mb-3" placeholder="Nombre completo" id="nombre" required>
+                        <input class="form-control mb-3" type="email" placeholder="Correo" id="correo" required>
+                        <input class="form-control mb-3" type="password" placeholder="Contraseña" id="password" required>
+
+                        <select class="form-control mb-3" id="rol" required>
+                            <option value="">Seleccione Rol</option>
+                            <option value="Administrador">Administrador</option>
+                            <option value="Analista de Riesgos">Analista de Riesgos</option>
+                            <option value="Responsable de Seguridad">Responsable de Seguridad</option>
+                        </select>
+
+                        <textarea class="form-control mb-3" id="responsabilidad"
+                                  placeholder="Responsabilidad dentro del sistema" required></textarea>
+
+                        <button class="btn btn-primary btn-block">
+                            Registrar Usuario
+                        </button>
+                    </form>
+
+                    <hr>
+                    <div class="text-center">
+                        <a href="login.html" class="small">¿Ya tienes cuenta? Inicia sesión</a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+function register(event) {
+    event.preventDefault();
+
+    const usuario = {
+        nombre: nombre.value,
+        correo: correo.value,
+        rol: rol.value,
+        responsabilidad: responsabilidad.value
+    };
+
+    localStorage.setItem("usuario", JSON.stringify(usuario));
+    alert("Usuario registrado correctamente");
+    window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>

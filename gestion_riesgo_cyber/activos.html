@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <title>Activos | Gestión de Riesgos Cibernéticos</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Fonts -->
+    <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800" rel="stylesheet">
+
+    <!-- Styles -->
+    <link href="css/sb-admin-2.min.css" rel="stylesheet">
+</head>
+
+<body id="page-top">
+
+<script>
+/* Protección de sesión */
+if (!localStorage.getItem("sesion")) {
+    window.location.href = "login.html";
+}
+</script>
+
+<div id="wrapper">
+
+    <!-- SIDEBAR -->
+    <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion">
+
+        <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
+            <div class="sidebar-brand-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="sidebar-brand-text mx-3">SGR Cibernético</div>
+        </a>
+
+        <hr class="sidebar-divider my-0">
+
+        <li class="nav-item">
+            <a class="nav-link" href="index.html">
+                <i class="fas fa-chart-line"></i>
+                <span>Monitoreo</span>
+            </a>
+        </li>
+
+        <hr class="sidebar-divider">
+
+        <div class="sidebar-heading">Gestión de Riesgos</div>
+
+        <li class="nav-item active">
+            <a class="nav-link" href="activos.html">
+                <i class="fas fa-database"></i>
+                <span>Activos</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="amenazas.html">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Amenazas</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="vulnerabilidades.html">
+                <i class="fas fa-bug"></i>
+                <span>Vulnerabilidades</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="riesgos.html">
+                <i class="fas fa-fire"></i>
+                <span>Riesgos</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="tratamiento.html">
+                <i class="fas fa-cogs"></i>
+                <span>Tratamiento</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="residual.html">
+                <i class="fas fa-balance-scale"></i>
+                <span>Riesgo Residual</span>
+            </a>
+        </li>
+
+
+        <li class="nav-item">
+            <a class="nav-link" href="controles.html">
+                <i class="fas fa-lock"></i>
+                <span>Controles ISO 27002</span>
+            </a>
+        </li>
+
+        <hr class="sidebar-divider">
+
+        <div class="sidebar-heading">Informes</div>
+
+        <li class="nav-item">
+            <a class="nav-link" href="reportes.html">
+                <i class="fas fa-file-pdf"></i>
+                <span>Reportes</span>
+            </a>
+        </li>
+
+    </ul>
+
+    <!-- CONTENT -->
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+
+            <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 shadow">
+                <span class="ml-3 font-weight-bold text-gray-700">
+                    Sistema de Gestión de Riesgos Cibernéticos
+                </span>
+            </nav>
+
+            <div class="container-fluid">
+
+                <h1 class="h3 mb-4 text-gray-800">
+                    Gestión de Activos de Información
+                </h1>
+
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">
+                            Registro de Activo
+                        </h6>
+                    </div>
+
+                    <div class="card-body">
+
+                        <form onsubmit="guardarActivo(event)">
+
+                            <div class="form-group">
+                                <label>Nombre del Activo</label>
+                                <input type="text" class="form-control" id="nombre" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Descripción</label>
+                                <textarea class="form-control" rows="3" id="descripcion" required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Tipo de Activo</label>
+                                <select class="form-control" id="tipo" required>
+                                    <option>Hardware</option>
+                                    <option>Software</option>
+                                    <option>Base de Datos</option>
+                                    <option>Servicio</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Propietario / Responsable</label>
+                                <input type="text" class="form-control" id="responsable" readonly>
+                            </div>
+
+                            <hr>
+
+                            <h6 class="font-weight-bold text-primary">
+                                Valoración CIA (1 = Bajo, 2 = Medio, 3 = Alto)
+                            </h6>
+
+                            <div class="form-row">
+
+                                <div class="form-group col-md-4">
+                                    <label>Confidencialidad</label>
+                                    <select class="form-control" id="conf" onchange="calcularCriticidad()">
+                                        <option value="1">1 - Baja</option>
+                                        <option value="2">2 - Media</option>
+                                        <option value="3">3 - Alta</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group col-md-4">
+                                    <label>Integridad</label>
+                                    <select class="form-control" id="integ" onchange="calcularCriticidad()">
+                                        <option value="1">1 - Baja</option>
+                                        <option value="2">2 - Media</option>
+                                        <option value="3">3 - Alta</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group col-md-4">
+                                    <label>Disponibilidad</label>
+                                    <select class="form-control" id="disp" onchange="calcularCriticidad()">
+                                        <option value="1">1 - Baja</option>
+                                        <option value="2">2 - Media</option>
+                                        <option value="3">3 - Alta</option>
+                                    </select>
+                                </div>
+
+                            </div>
+
+                            <div class="form-group">
+                                <label>Criticidad del Activo</label>
+                                <input type="text" class="form-control" id="criticidad" readonly>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">
+                                Guardar Activo
+                            </button>
+
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <footer class="footer bg-white text-center py-3">
+            <small>© 2026 – Proyecto Académico de Seguridad Informática</small>
+        </footer>
+
+    </div>
+</div>
+
+<script>
+const usuario = JSON.parse(localStorage.getItem("usuario"));
+document.getElementById("responsable").value = usuario.nombre;
+
+function calcularCriticidad() {
+    const c = parseInt(conf.value);
+    const i = parseInt(integ.value);
+    const d = parseInt(disp.value);
+    criticidad.value = ((c + i + d) / 3).toFixed(2);
+}
+
+function guardarActivo(e) {
+    e.preventDefault();
+
+    let activos = JSON.parse(localStorage.getItem("activos")) || [];
+
+    activos.push({
+        nombre: nombre.value,
+        descripcion: descripcion.value,
+        tipo: tipo.value,
+        confidencialidad: conf.value,
+        integridad: integ.value,
+        disponibilidad: disp.value,
+        criticidad: criticidad.value,
+        usuario: usuario.nombre,
+        rol: usuario.rol,
+        responsabilidad: usuario.responsabilidad
+    });
+
+    localStorage.setItem("activos", JSON.stringify(activos));
+    alert("Activo registrado correctamente");
+    e.target.reset();
+}
+</script>
+
+</body>
+</html>

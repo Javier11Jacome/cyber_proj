@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <title>Monitoreo | Gestión de Riesgos</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+    <link href="css/sb-admin-2.min.css" rel="stylesheet">
+</head>
+
+<body id="page-top">
+
+<script>
+if (!localStorage.getItem("usuario")) {
+    window.location.href = "login.html";
+}
+</script>
+
+<div id="wrapper">
+
+<!-- SIDEBAR (SIN CAMBIOS) -->
+<ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion">
+    <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
+        <div class="sidebar-brand-icon"><i class="fas fa-shield-alt"></i></div>
+        <div class="sidebar-brand-text mx-3">SGR Cibernético</div>
+    </a>
+
+    <hr class="sidebar-divider my-0">
+
+    <li class="nav-item active">
+        <a class="nav-link" href="index.html">
+            <i class="fas fa-chart-line"></i><span>Monitoreo</span>
+        </a>
+    </li>
+
+    <hr class="sidebar-divider">
+    <div class="sidebar-heading">Gestión de Riesgos</div>
+
+    <li class="nav-item"><a class="nav-link" href="activos.html"><i class="fas fa-database"></i> Activos</a></li>
+    <li class="nav-item"><a class="nav-link" href="riesgos.html"><i class="fas fa-fire"></i> Riesgos</a></li>
+    <li class="nav-item"><a class="nav-link" href="tratamiento.html"><i class="fas fa-cogs"></i> Tratamiento</a></li>
+    <li class="nav-item"><a class="nav-link" href="residual.html"><i class="fas fa-balance-scale"></i> Residual</a></li>
+    <li class="nav-item"><a class="nav-link" href="controles.html"><i class="fas fa-lock"></i> Controles ISO</a></li>
+
+    <hr class="sidebar-divider">
+    <li class="nav-item"><a class="nav-link" href="reportes.html"><i class="fas fa-file-pdf"></i> Reportes</a></li>
+</ul>
+
+<!-- CONTENT -->
+<div id="content-wrapper" class="d-flex flex-column">
+<div id="content">
+
+<nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 shadow">
+    <span class="ml-3 font-weight-bold">Dashboard MAGERIT</span>
+</nav>
+
+<div class="container-fluid">
+
+<!-- TARJETAS -->
+<div class="row">
+    <div class="col-md-3 mb-4"><div class="card border-left-primary shadow py-2"><div class="card-body">Activos<br><b id="cActivos">0</b></div></div></div>
+    <div class="col-md-3 mb-4"><div class="card border-left-danger shadow py-2"><div class="card-body">Riesgos<br><b id="cRiesgos">0</b></div></div></div>
+    <div class="col-md-3 mb-4"><div class="card border-left-warning shadow py-2"><div class="card-body">Residuales<br><b id="cResidual">0</b></div></div></div>
+    <div class="col-md-3 mb-4"><div class="card border-left-success shadow py-2"><div class="card-body">Controles<br><b id="cControles">0</b></div></div></div>
+</div>
+
+<!-- GRAFICOS -->
+<div class="row">
+
+<div class="col-md-6 mb-4">
+<div class="card shadow">
+<div class="card-header font-weight-bold">Riesgos por Nivel</div>
+<div class="card-body"><canvas id="grafRiesgos"></canvas></div>
+</div>
+</div>
+
+<div class="col-md-6 mb-4">
+<div class="card shadow">
+<div class="card-header font-weight-bold">Evolución del Riesgo</div>
+<div class="card-body"><canvas id="grafLinea"></canvas></div>
+</div>
+</div>
+
+<div class="col-md-6 mb-4">
+<div class="card shadow">
+<div class="card-header font-weight-bold">Riesgo Inicial vs Residual</div>
+<div class="card-body"><canvas id="grafDona"></canvas></div>
+</div>
+</div>
+
+<div class="col-md-6 mb-4">
+<div class="card shadow">
+<div class="card-header font-weight-bold">Activos por Criticidad</div>
+<div class="card-body"><canvas id="grafActivos"></canvas></div>
+</div>
+</div>
+
+</div>
+
+</div>
+</div>
+
+<footer class="footer bg-white text-center py-3">
+<small>© 2026 – SGRC MAGERIT</small>
+</footer>
+
+</div>
+</div>
+
+<script src="vendor/jquery/jquery.min.js"></script>
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="vendor/chart.js/Chart.min.js"></script>
+<script src="js/sb-admin-2.min.js"></script>
+
+<script>
+const activos = JSON.parse(localStorage.getItem("activos")) || [];
+const riesgos = JSON.parse(localStorage.getItem("riesgos")) || [];
+const residuales = JSON.parse(localStorage.getItem("residuales")) || [];
+const controles = JSON.parse(localStorage.getItem("controles")) || [];
+
+cActivos.innerText = activos.length;
+cRiesgos.innerText = riesgos.length;
+cResidual.innerText = residuales.length;
+cControles.innerText = controles.length;
+
+/* DATOS */
+const altos = riesgos.filter(r=>r.nivel==="Alto").length;
+const medios = riesgos.filter(r=>r.nivel==="Medio").length;
+const bajos = riesgos.filter(r=>r.nivel==="Bajo").length;
+
+/* GRAFICO BARRAS */
+new Chart(grafRiesgos, {
+    type: 'bar',
+    data: {
+        labels: ['Alto','Medio','Bajo'],
+        datasets: [{ data: [altos, medios, bajos] }]
+    }
+});
+
+/* LINEA */
+new Chart(grafLinea, {
+    type: 'line',
+    data: {
+        labels: ['Inicial','Tratado','Residual'],
+        datasets: [{ data: [riesgos.length, controles.length, residuales.length], fill:false }]
+    }
+});
+
+/* DONA */
+new Chart(grafDona, {
+    type: 'doughnut',
+    data: {
+        labels: ['Inicial','Residual'],
+        datasets: [{ data: [riesgos.length, residuales.length] }]
+    }
+});
+
+/* ACTIVOS */
+new Chart(grafActivos, {
+    type: 'bar',
+    data: {
+        labels: ['Alta','Media','Baja'],
+        datasets: [{ data: [
+            activos.filter(a=>a.criticidad==="Alta").length,
+            activos.filter(a=>a.criticidad==="Media").length,
+            activos.filter(a=>a.criticidad==="Baja").length
+        ]}]
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <title>Riesgo Residual | SGR Cibernético</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800" rel="stylesheet">
+    <link href="css/sb-admin-2.min.css" rel="stylesheet">
+</head>
+
+<body id="page-top">
+
+<script>
+if (!localStorage.getItem("usuario")) {
+    window.location.href = "login.html";
+}
+</script>
+
+<div id="wrapper">
+
+    <!-- SIDEBAR (NO TOCAR) -->
+    <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion">
+
+        <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
+            <div class="sidebar-brand-icon"><i class="fas fa-shield-alt"></i></div>
+            <div class="sidebar-brand-text mx-3">SGR Cibernético</div>
+        </a>
+
+        <hr class="sidebar-divider my-0">
+        <li class="nav-item"><a class="nav-link" href="index.html"><i class="fas fa-chart-line"></i><span>Monitoreo</span></a></li>
+
+        <hr class="sidebar-divider">
+        <div class="sidebar-heading">Gestión de Riesgos</div>
+
+        <li class="nav-item"><a class="nav-link" href="activos.html"><i class="fas fa-database"></i><span>Activos</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="amenazas.html"><i class="fas fa-exclamation-triangle"></i><span>Amenazas</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="vulnerabilidades.html"><i class="fas fa-bug"></i><span>Vulnerabilidades</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="riesgos.html"><i class="fas fa-fire"></i><span>Riesgos</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="tratamiento.html"><i class="fas fa-cogs"></i><span>Tratamiento</span></a></li>
+
+        <li class="nav-item active">
+            <a class="nav-link" href="residual.html">
+                <i class="fas fa-balance-scale"></i>
+                <span>Riesgo Residual</span>
+            </a>
+        </li>
+        <li class="nav-item"><a class="nav-link" href="controles.html"><i class="fas fa-lock"></i><span>Controles ISO 27002</span></a></li>
+
+        <hr class="sidebar-divider">
+        <div class="sidebar-heading">Informes</div>
+        <li class="nav-item"><a class="nav-link" href="reportes.html"><i class="fas fa-file-pdf"></i><span>Reportes</span></a></li>
+
+    </ul>
+
+    <!-- CONTENT -->
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+
+            <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 shadow">
+                <span class="ml-3 font-weight-bold text-gray-700">
+                    Evaluación del Riesgo Residual (MAGERIT)
+                </span>
+            </nav>
+
+            <div class="container-fluid">
+
+                <!-- FORMULARIO -->
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">
+                            Cálculo del Riesgo Residual
+                        </h6>
+                    </div>
+
+                    <div class="card-body">
+
+                        <form onsubmit="guardarResidual(event)">
+
+                            <div class="form-group">
+                                <label>Riesgo</label>
+                                <input id="riesgo" class="form-control" required>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label>Nivel de Riesgo Inicial (1–5)</label>
+                                    <input type="number" id="inicial" min="1" max="5"
+                                           class="form-control" oninput="calcularResidual()" required>
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                    <label>Efectividad del Tratamiento (%)</label>
+                                    <input type="number" id="efectividad" min="0" max="100"
+                                           class="form-control" oninput="calcularResidual()" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Riesgo Residual</label>
+                                <input id="residual" class="form-control" readonly>
+                            </div>
+
+                            <button class="btn btn-primary">Guardar Evaluación</button>
+                        </form>
+
+                    </div>
+                </div>
+
+                <!-- TABLA -->
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">
+                            Riesgos Residuales Registrados
+                        </h6>
+                    </div>
+
+                    <div class="card-body">
+                        <table class="table table-bordered">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Riesgo</th>
+                                    <th>Inicial</th>
+                                    <th>Residual</th>
+                                    <th>Evaluado por</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaResidual"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <footer class="footer bg-white text-center py-3">
+            <small>© 2026 – MAGERIT | Riesgo Residual</small>
+        </footer>
+
+    </div>
+</div>
+
+<script>
+const usuario = JSON.parse(localStorage.getItem("usuario"));
+let residuales = JSON.parse(localStorage.getItem("residuales")) || [];
+
+function calcularResidual() {
+    const inicial = parseFloat(document.getElementById("inicial").value);
+    const efectividad = parseFloat(document.getElementById("efectividad").value);
+
+    if (!isNaN(inicial) && !isNaN(efectividad)) {
+        const resultado = (inicial * (1 - efectividad / 100)).toFixed(2);
+        document.getElementById("residual").value = resultado;
+    }
+}
+
+function guardarResidual(e) {
+    e.preventDefault();
+
+    residuales.push({
+        riesgo: riesgo.value,
+        inicial: inicial.value,
+        residual: residual.value,
+        evaluador: usuario.nombre
+    });
+
+    localStorage.setItem("residuales", JSON.stringify(residuales));
+    e.target.reset();
+    mostrarResidual();
+}
+
+function mostrarResidual() {
+    tablaResidual.innerHTML = "";
+    residuales.forEach(r => {
+        tablaResidual.innerHTML += `
+            <tr>
+                <td>${r.riesgo}</td>
+                <td>${r.inicial}</td>
+                <td>${r.residual}</td>
+                <td>${r.evaluador}</td>
+            </tr>
+        `;
+    });
+}
+
+mostrarResidual();
+</script>
+
+</body>
+</html>

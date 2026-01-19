@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <title>Reportes | Gestión de Riesgos Cibernéticos</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800" rel="stylesheet">
+    <link href="css/sb-admin-2.min.css" rel="stylesheet">
+</head>
+
+<body id="page-top">
+
+<div id="wrapper">
+
+    <!-- SIDEBAR (SIN TOCAR) -->
+    <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion">
+
+        <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
+            <div class="sidebar-brand-icon">
+                <i class="fas fa-file-shield"></i>
+            </div>
+            <div class="sidebar-brand-text mx-3">SGR Cibernético</div>
+        </a>
+
+        <hr class="sidebar-divider my-0">
+
+        <li class="nav-item">
+            <a class="nav-link" href="index.html">
+                <i class="fas fa-chart-line"></i>
+                <span>Monitoreo</span>
+            </a>
+        </li>
+
+        <hr class="sidebar-divider">
+
+        <div class="sidebar-heading">Gestión de Riesgos</div>
+
+        <li class="nav-item">
+            <a class="nav-link" href="riesgos.html">
+                <i class="fas fa-fire"></i>
+                <span>Riesgos</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="tratamiento.html">
+                <i class="fas fa-cogs"></i>
+                <span>Tratamiento</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="residual.html">
+                <i class="fas fa-balance-scale"></i>
+                <span>Riesgo Residual</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="controles.html">
+                <i class="fas fa-lock"></i>
+                <span>Controles ISO</span>
+            </a>
+        </li>
+
+        <hr class="sidebar-divider">
+
+        <li class="nav-item active">
+            <a class="nav-link" href="reportes.html">
+                <i class="fas fa-file-pdf"></i>
+                <span>Reportes</span>
+            </a>
+        </li>
+
+    </ul>
+
+    <!-- CONTENT -->
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+
+            <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 shadow">
+                <span class="ml-3 font-weight-bold text-gray-700">
+                    Generación de Reportes
+                </span>
+            </nav>
+
+            <div class="container-fluid">
+
+                <h1 class="h3 mb-4 text-gray-800">Reportes del Sistema</h1>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="card shadow h-100">
+                            <div class="card-body">
+                                <h5 class="font-weight-bold text-primary">
+                                    Reporte General MAGERIT
+                                </h5>
+                                <p>Documento completo con trazabilidad MAGERIT.</p>
+                                <button class="btn btn-danger" onclick="generarReporteGeneral()">
+                                    <i class="fas fa-file-pdf"></i> Generar PDF
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <footer class="footer bg-white text-center py-3">
+            <small>© 2026 – Proyecto Académico de Seguridad Informática</small>
+        </footer>
+
+    </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="vendor/jquery/jquery.min.js"></script>
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/sb-admin-2.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+function generarReporteGeneral() {
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF("p", "mm", "a4");
+    let y = 10;
+
+    const activos = JSON.parse(localStorage.getItem("activos")) || [];
+    const amenazas = JSON.parse(localStorage.getItem("amenazas")) || [];
+    const vulnerabilidades = JSON.parse(localStorage.getItem("vulnerabilidades")) || [];
+    const riesgos = JSON.parse(localStorage.getItem("riesgos")) || [];
+    const tratamientos = JSON.parse(localStorage.getItem("tratamientos")) || [];
+    const controles = JSON.parse(localStorage.getItem("controles")) || [];
+    const residuales = JSON.parse(localStorage.getItem("residuales")) || [];
+
+    function titulo(txt) {
+        pdf.setFontSize(14);
+        pdf.text(txt, 10, y);
+        y += 6;
+    }
+
+    function tabla(head, body) {
+        pdf.autoTable({
+            startY: y,
+            head: [head],
+            body: body,
+            theme: "grid",
+            styles: { fontSize: 8 }
+        });
+        y = pdf.lastAutoTable.finalY + 10;
+    }
+
+    // 1. ACTIVOS
+    titulo("ACTIVOS");
+    tabla(
+        ["Nombre", "Tipo", "Conf", "Int", "Disp", "Criticidad", "Responsable"],
+        activos.map(a => [
+            a.nombre, a.tipo, a.conf, a.integ, a.disp, a.criticidad, a.responsable
+        ])
+    );
+
+    // 2. AMENAZAS
+    titulo("AMENAZAS");
+    tabla(
+        ["Amenaza", "Activo"],
+        amenazas.map(a => [a.nombre, a.activo])
+    );
+
+    // 3. VULNERABILIDADES
+    titulo("VULNERABILIDADES");
+    tabla(
+        ["Vulnerabilidad", "Activo"],
+        vulnerabilidades.map(v => [v.descripcion, v.activo])
+    );
+
+    // 4. RIESGOS
+    titulo("RIESGOS (INHERENTES)");
+    tabla(
+        ["Activo", "Riesgo", "Nivel"],
+        riesgos.map(r => [r.activo, r.nombre, r.nivel])
+    );
+
+    // 5. TRATAMIENTOS
+    titulo("TRATAMIENTOS");
+    tabla(
+        ["Riesgo", "Acción", "Responsable"],
+        tratamientos.map(t => [t.riesgo, t.accion, t.responsable])
+    );
+
+    // 6. CONTROLES
+    titulo("CONTROLES ISO 27002");
+    tabla(
+        ["Código", "Control", "Estado"],
+        controles.map(c => [c.codigo, c.descripcion, c.estado])
+    );
+
+    // 7. RIESGO RESIDUAL
+    titulo("RIESGO RESIDUAL");
+    tabla(
+        ["Riesgo", "Nivel Residual"],
+        residuales.map(r => [r.riesgo, r.nivel])
+    );
+
+    // 8. SEGUIMIENTO MAGERIT (LA CLAVE)
+    titulo("SEGUIMIENTO MAGERIT");
+
+    const seguimiento = riesgos.map(r => {
+
+    const t = tratamientos.find(x => x.riesgo === r.activo) || {};
+    const c = controles.find(x => x.activo === r.activo) || {};
+    const rr = residuales.find(x => x.riesgo === r.activo) || {};
+
+    return [
+        r.activo,
+        "Riesgo sobre " + r.activo,
+        r.nivel,
+        t.accion || "-",
+        c.codigo || "-",
+        rr.nivel || "-"
+    ];
+});
+
+    tabla(
+        ["Activo", "Riesgo", "Nivel Inicial", "Tratamiento", "Control ISO", "Riesgo Residual"],
+        seguimiento
+    );
+
+    pdf.save("Reporte_MAGERIT_Completo.pdf");
+}
+</script>
+
+</body>
+</html>

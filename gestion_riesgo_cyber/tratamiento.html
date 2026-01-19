@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <title>Tratamiento del Riesgo | SGR Cibernético</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800" rel="stylesheet">
+    <link href="css/sb-admin-2.min.css" rel="stylesheet">
+</head>
+
+<body id="page-top">
+
+<script>
+/* Protección de sesión */
+if (!localStorage.getItem("usuario")) {
+    window.location.href = "login.html";
+}
+</script>
+
+<div id="wrapper">
+
+    <!-- SIDEBAR (NO TOCAR) -->
+    <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion">
+
+        <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
+            <div class="sidebar-brand-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="sidebar-brand-text mx-3">SGR Cibernético</div>
+        </a>
+
+        <hr class="sidebar-divider my-0">
+
+        <li class="nav-item">
+            <a class="nav-link" href="index.html">
+                <i class="fas fa-chart-line"></i>
+                <span>Monitoreo</span>
+            </a>
+        </li>
+
+        <hr class="sidebar-divider">
+
+        <div class="sidebar-heading">Gestión de Riesgos</div>
+
+        <li class="nav-item"><a class="nav-link" href="activos.html"><i class="fas fa-database"></i><span>Activos</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="amenazas.html"><i class="fas fa-exclamation-triangle"></i><span>Amenazas</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="vulnerabilidades.html"><i class="fas fa-bug"></i><span>Vulnerabilidades</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="riesgos.html"><i class="fas fa-fire"></i><span>Riesgos</span></a></li>
+        <li class="nav-item active"><a class="nav-link" href="tratamiento.html"><i class="fas fa-cogs"></i><span>Tratamiento</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="residual.html"><i class="fas fa-balance-scale"></i><span>Riesgo Residual</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="controles.html"><i class="fas fa-lock"></i><span>Controles ISO 27002</span></a></li>
+
+        <hr class="sidebar-divider">
+        <div class="sidebar-heading">Informes</div>
+        <li class="nav-item"><a class="nav-link" href="reportes.html"><i class="fas fa-file-pdf"></i><span>Reportes</span></a></li>
+
+    </ul>
+
+    <!-- CONTENT -->
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+
+            <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 shadow">
+                <span class="ml-3 font-weight-bold text-gray-700">
+                    Tratamiento del Riesgo (MAGERIT)
+                </span>
+            </nav>
+
+            <div class="container-fluid">
+
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">
+                            Definir Tratamiento del Riesgo
+                        </h6>
+                    </div>
+
+                    <div class="card-body">
+
+                        <form onsubmit="guardarTratamiento(event)">
+
+                            <div class="form-group">
+                                <label>Riesgo Identificado</label>
+                                <input type="text" id="riesgo" class="form-control" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Tipo de Tratamiento</label>
+                                <select id="tipo" class="form-control" required>
+                                    <option value="">Seleccione</option>
+                                    <option>Mitigar</option>
+                                    <option>Aceptar</option>
+                                    <option>Transferir</option>
+                                    <option>Evitar</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Descripción del Tratamiento</label>
+                                <textarea id="descripcion" class="form-control" rows="3" required></textarea>
+                            </div>
+
+                            <button class="btn btn-primary">Guardar Tratamiento</button>
+
+                        </form>
+
+                    </div>
+                </div>
+
+                <!-- TABLA -->
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">
+                            Tratamientos Registrados
+                        </h6>
+                    </div>
+
+                    <div class="card-body">
+                        <table class="table table-bordered">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Riesgo</th>
+                                    <th>Tratamiento</th>
+                                    <th>Responsable</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaTratamientos"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <footer class="footer bg-white text-center py-3">
+            <small>© 2026 – Gestión de Riesgos Cibernéticos</small>
+        </footer>
+
+    </div>
+</div>
+
+<script>
+const usuario = JSON.parse(localStorage.getItem("usuario"));
+let tratamientos = JSON.parse(localStorage.getItem("tratamientos")) || [];
+
+function guardarTratamiento(e) {
+    e.preventDefault();
+
+    tratamientos.push({
+        riesgo: riesgo.value,
+        tipo: tipo.value,
+        descripcion: descripcion.value,
+        responsable: usuario.nombre
+    });
+
+    localStorage.setItem("tratamientos", JSON.stringify(tratamientos));
+    e.target.reset();
+    mostrarTratamientos();
+}
+
+function mostrarTratamientos() {
+    tablaTratamientos.innerHTML = "";
+    tratamientos.forEach(t => {
+        tablaTratamientos.innerHTML += `
+            <tr>
+                <td>${t.riesgo}</td>
+                <td>${t.tipo}</td>
+                <td>${t.responsable}</td>
+            </tr>
+        `;
+    });
+}
+
+mostrarTratamientos();
+</script>
+
+</body>
+</html>

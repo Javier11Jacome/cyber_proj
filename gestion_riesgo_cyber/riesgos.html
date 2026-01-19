@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <title>Riesgos | Gestión de Riesgos Cibernéticos</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800" rel="stylesheet">
+    <link href="css/sb-admin-2.min.css" rel="stylesheet">
+</head>
+
+<body id="page-top">
+
+<script>
+if (!localStorage.getItem("sesion")) {
+    window.location.href = "login.html";
+}
+</script>
+
+<div id="wrapper">
+
+    <!-- SIDEBAR (SE MANTIENE) -->
+    <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion">
+
+    <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
+        <div class="sidebar-brand-icon">
+            <i class="fas fa-shield-alt"></i>
+        </div>
+        <div class="sidebar-brand-text mx-3">
+            SGR Cibernético
+        </div>
+    </a>
+
+    <hr class="sidebar-divider my-0">
+
+    <li class="nav-item">
+        <a class="nav-link" href="index.html">
+            <i class="fas fa-chart-line"></i>
+            <span>Monitoreo</span>
+        </a>
+    </li>
+
+    <hr class="sidebar-divider">
+
+    <div class="sidebar-heading">
+        Gestión de Riesgos
+    </div>
+
+    <li class="nav-item">
+        <a class="nav-link" href="activos.html">
+            <i class="fas fa-database"></i>
+            <span>Activos</span>
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link" href="amenazas.html">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>Amenazas</span>
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link" href="vulnerabilidades.html">
+            <i class="fas fa-bug"></i>
+            <span>Vulnerabilidades</span>
+        </a>
+    </li>
+
+    <li class="nav-item active">
+        <a class="nav-link" href="riesgos.html">
+            <i class="fas fa-fire"></i>
+            <span>Riesgos</span>
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link" href="tratamiento.html">
+            <i class="fas fa-cogs"></i>
+            <span>Tratamiento</span>
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link" href="residual.html">
+            <i class="fas fa-balance-scale"></i>
+            <span>Riesgo Residual</span>
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link" href="controles.html">
+            <i class="fas fa-lock"></i>
+            <span>Controles ISO 27002</span>
+        </a>
+    </li>
+
+    <hr class="sidebar-divider">
+
+    <div class="sidebar-heading">
+        Informes
+    </div>
+
+    <li class="nav-item">
+        <a class="nav-link" href="reportes.html">
+            <i class="fas fa-file-pdf"></i>
+            <span>Reportes</span>
+        </a>
+    </li>
+
+</ul>
+
+    <!-- CONTENT -->
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+
+            <nav class="navbar navbar-light bg-white shadow mb-4">
+                <span class="ml-3 font-weight-bold text-gray-700">
+                    Evaluación de Riesgos (MAGERIT)
+                </span>
+            </nav>
+
+            <div class="container-fluid">
+
+                <!-- FORM -->
+                <div class="card shadow mb-4">
+                    <div class="card-header font-weight-bold text-primary">
+                        Registrar Riesgo
+                    </div>
+                    <div class="card-body">
+
+                        <form onsubmit="guardarRiesgo(event)">
+
+                            <div class="form-group">
+                                <label>Activo</label>
+                                <select class="form-control" id="activo" required></select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Amenaza</label>
+                                <select class="form-control" id="amenaza" required></select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Vulnerabilidad</label>
+                                <select class="form-control" id="vulnerabilidad" required></select>
+                            </div>
+
+                            <hr>
+
+                            <div class="form-row">
+                                <div class="col">
+                                    <label>Confidencialidad (1-5)</label>
+                                    <input type="number" min="1" max="5" class="form-control" id="c" required>
+                                </div>
+                                <div class="col">
+                                    <label>Integridad (1-5)</label>
+                                    <input type="number" min="1" max="5" class="form-control" id="i" required>
+                                </div>
+                                <div class="col">
+                                    <label>Disponibilidad (1-5)</label>
+                                    <input type="number" min="1" max="5" class="form-control" id="d" required>
+                                </div>
+                            </div>
+
+                            <br>
+
+                            <button class="btn btn-danger">
+                                Calcular y Registrar Riesgo
+                            </button>
+
+                        </form>
+
+                    </div>
+                </div>
+
+                <!-- TABLA -->
+                <div class="card shadow">
+                    <div class="card-header font-weight-bold text-primary">
+                        Riesgos Identificados
+                    </div>
+                    <div class="card-body table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Activo</th>
+                                    <th>Amenaza</th>
+                                    <th>Vulnerabilidad</th>
+                                    <th>Impacto</th>
+                                    <th>Nivel</th>
+                                    <th>Clasificación</th>
+                                    <th>Usuario</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaRiesgos"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <footer class="footer bg-white text-center py-3">
+            <small>© Proyecto Académico – Seguridad Informática</small>
+        </footer>
+
+    </div>
+</div>
+
+<script>
+const usuario = JSON.parse(localStorage.getItem("usuario"));
+const activos = JSON.parse(localStorage.getItem("activos")) || [];
+const amenazas = JSON.parse(localStorage.getItem("amenazas")) || [];
+const vulnerabilidades = JSON.parse(localStorage.getItem("vulnerabilidades")) || [];
+const riesgos = JSON.parse(localStorage.getItem("riesgos")) || [];
+
+function cargarSelect(id, datos, campo) {
+    const select = document.getElementById(id);
+    datos.forEach(d => {
+        const opt = document.createElement("option");
+        opt.textContent = d[campo];
+        select.appendChild(opt);
+    });
+}
+
+cargarSelect("activo", activos, "nombre");
+cargarSelect("amenaza", amenazas, "nombre");
+cargarSelect("vulnerabilidad", vulnerabilidades, "nombre");
+
+function guardarRiesgo(e) {
+    e.preventDefault();
+
+    const impacto = (Number(c.value) + Number(i.value) + Number(d.value)) / 3;
+    const exposicion = 5;
+    const nivel = Math.round(impacto * exposicion);
+
+    let clasificacion = "Bajo";
+    if (nivel > 5 && nivel <= 12) clasificacion = "Medio";
+    if (nivel > 12) clasificacion = "Alto";
+
+    riesgos.push({
+        activo: activo.value,
+        amenaza: amenaza.value,
+        vulnerabilidad: vulnerabilidad.value,
+        impacto: impacto.toFixed(2),
+        nivel,
+        clasificacion,
+        usuario: usuario.nombre
+    });
+
+    localStorage.setItem("riesgos", JSON.stringify(riesgos));
+    alert("Riesgo registrado correctamente");
+    e.target.reset();
+    mostrarRiesgos();
+}
+
+function mostrarRiesgos() {
+    tablaRiesgos.innerHTML = "";
+    riesgos.forEach(r => {
+        tablaRiesgos.innerHTML += `
+            <tr>
+                <td>${r.activo}</td>
+                <td>${r.amenaza}</td>
+                <td>${r.vulnerabilidad}</td>
+                <td>${r.impacto}</td>
+                <td>${r.nivel}</td>
+                <td><strong>${r.clasificacion}</strong></td>
+                <td>${r.usuario}</td>
+            </tr>
+        `;
+    });
+}
+
+mostrarRiesgos();
+</script>
+
+</body>
+</html>

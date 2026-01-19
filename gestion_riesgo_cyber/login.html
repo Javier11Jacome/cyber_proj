@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <title>Login | SGR Cibernético</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+    <link href="css/sb-admin-2.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-gradient-primary">
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-xl-5 col-lg-6 col-md-8">
+
+            <div class="card shadow-lg my-5">
+                <div class="card-body p-5">
+
+                    <h4 class="text-center text-gray-900 mb-4">
+                        Acceso al Sistema
+                    </h4>
+
+                    <form onsubmit="login(event)">
+                        <input class="form-control mb-3" type="email" placeholder="Correo" required>
+                        <input class="form-control mb-3" type="password" placeholder="Contraseña" required>
+
+                        <button class="btn btn-primary btn-block">
+                            Ingresar
+                        </button>
+                    </form>
+
+                    <hr>
+                    <div class="text-center">
+                        <a href="register.html" class="small">Crear cuenta</a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+function login(event) {
+    event.preventDefault();
+
+    const usuario = localStorage.getItem("usuario");
+    if (!usuario) {
+        alert("No existe usuario registrado");
+        return;
+    }
+
+    localStorage.setItem("sesion", "activa");
+    window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>
